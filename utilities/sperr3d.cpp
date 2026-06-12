@@ -9,6 +9,7 @@
 #include "Timer.h"
 #include <cassert>
 #include <cstdlib>
+#include <sstream>
 #include <cstring>
 #include <iostream>
 #include <limits>
@@ -232,6 +233,11 @@ int main(int argc, char* argv[])
   auto* qoi_k_ptr = app.add_option("--qoi_k", qoi_k, "QoI k.")
                       ->group("Compression settings");
 
+  std::string qoi_isovalues_str = "";
+  auto* qoi_iso_ptr = app.add_option("--qoi_isovalues", qoi_isovalues_str,
+                          "Comma-separated isovalues to preserve for isoline QoI (qoi_id=4), e.g. 0 or -100,0,250.")
+                      ->group("Compression settings");
+
   auto high_prec_flag = bool{false};
   auto* hpptr = app.add_flag("--high_prec", high_prec_flag, "High precision mode.")
                    ->group("Execution settings");
@@ -337,6 +343,17 @@ int main(int argc, char* argv[])
        qoi_meta.qoi_string = qoi_string;
        qoi_meta.qoi_base = qoi_base;
        qoi_meta.analytical = qoi_analytical;
+       // parse comma-separated isovalues for the isoline QoI (qoi_id=4)
+       if(!qoi_isovalues_str.empty()){
+         std::stringstream iss(qoi_isovalues_str);
+         std::string tok;
+         while(std::getline(iss, tok, ',')){
+           size_t b = tok.find_first_not_of(" \t");
+           size_t e = tok.find_last_not_of(" \t");
+           if(b == std::string::npos) continue;
+           qoi_meta.isovalues.push_back(std::stod(tok.substr(b, e - b + 1)));
+         }
+       }
        encoder->set_qoi_meta(qoi_meta);
         //encoder->set_qoi_id(qoi_id);
         //encoder->set_qoi_string(qoi_string);

@@ -14,6 +14,7 @@
 #include "XReciprocal.hpp"
 #include "XComposite.hpp"
 #include "LogX.hpp"
+#include "Isoline.hpp"
 #include "FX.hpp"
 #include "FX_abs.hpp"
 #include "FX_P.hpp"
@@ -74,6 +75,9 @@ namespace QoZ {
         switch(meta.qoi_id){
             case 1:
                 return std::make_shared<QoZ::QoI_X_Square<T>>(qoiEB, absErrorBound);
+            case 4:
+                // isoline: preserve meta.isovalues (defaults to {0} if none given)
+                return std::make_shared<QoZ::QoI_Isoline<T>>(meta.isovalues, absErrorBound);
             case 2:{
                 if(analytical)
                     return std::make_shared<QoZ::QoI_Log_X<T>>(qoiEB, absErrorBound, meta.qoi_base);

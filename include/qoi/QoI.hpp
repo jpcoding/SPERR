@@ -17,6 +17,7 @@ namespace QoZ {
         std::string qoi_string_2 = "x^2";
         double lin_A = 1.0;
         double lin_B = 0.0;
+        std::vector<double> isovalues; // isovalues to preserve for the isoline QoI (qoi_id=4)
 
 
     };
